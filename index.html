@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050711">
+    <title>Cyber Maze 3D</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="crosshair" aria-hidden="true"></div>
+    <div id="damage-overlay" aria-hidden="true"></div>
+    <div id="jumpscare" aria-hidden="true">
+        <div class="scare-monster">
+            <div class="scare-head">
+                <i class="scare-eye left"></i><i class="scare-eye right"></i>
+                <b class="scare-mouth"></b>
+            </div>
+            <div class="scare-neck"></div>
+            <div class="scare-shoulders"></div>
+        </div>
+    </div>
+    <div id="locker-overlay" hidden>
+        <div class="locker-slit" aria-hidden="true"></div>
+        <p>ĐANG NÍN THỞ TRONG TỦ</p>
+        <span>Nhấn E để bước ra</span>
+    </div>
+    <header id="hud" aria-live="polite">
+        <div class="hud-item" id="chapter-txt">CHƯƠNG 1 / 12</div>
+        <div class="hud-item" id="health-txt">MẠNG: ♥♥♥</div>
+        <div class="hud-item" id="ammo-txt">ĐẠN: 10 / 10</div>
+        <div class="hud-item" id="maze-txt">QUÁI CÒN: 4</div>
+    </header>
+    <button id="weapon-toggle" type="button" aria-pressed="false" title="Đổi chế độ vũ khí">
+        <span class="weapon-icon pistol-icon" aria-hidden="true"><i></i></span>
+        <span id="weapon-label">SÚNG LỤC · TẮT</span>
+    </button>
+    <div id="status-message" role="status">Tìm cổng thoát màu xanh. Hạ quái để đi an toàn.</div>
+
+    <section id="blocker" aria-label="Màn hình bắt đầu">
+        <div id="instructions">
+            <p class="eyebrow">NHIỆM VỤ SINH TỒN</p>
+            <h1>CYBER MAZE <span>3D</span></h1>
+            <div class="story-card">
+                <p class="chapter-label" id="chapter-label">CHƯƠNG 1 / 12</p>
+                <h2 id="story-title">Tín hiệu dưới lòng đất</h2>
+                <p id="story-intro" class="story-intro"></p>
+                <p class="story-objective"><b>Mục tiêu:</b> <span id="story-objective"></span></p>
+            </div>
+            <p class="lead">Ba đêm không tin tức. Giờ chiếc radio của chị tự bật.</p>
+            <div class="controls">
+                <p><b>W A S D</b> / phím mũi tên <span>Di chuyển</span></p>
+                <p><b>Di chuột</b> <span>Quan sát</span></p>
+                <p><b>Chuột trái</b> <span>Bắn quái</span></p>
+                <p><b>R</b> <span>Nạp đạn</span></p>
+                <p><b>V</b> <span>Bật / tắt súng 6 nòng</span></p>
+                <p><b>E</b> <span>Mở tường bí mật</span></p>
+                <p><b>E</b> <span>Trốn / ra khỏi tủ</span></p>
+                <p><b>Alt trái</b> <span>Thả chuột, game vẫn chạy</span></p>
+            </div>
+            <p class="warning-copy">Đèn pin đang yếu. Đừng để thứ trong mê cung áp sát.</p>
+            <p class="start-hint">NHẤN ĐỂ BẮT ĐẦU</p>
+            <p id="startup-error" role="alert" hidden></p>
+        </div>
+    </section>
+
+    <section id="end-screen" aria-live="assertive">
+        <p class="eyebrow">CYBER MAZE 3D</p>
+        <h1 id="end-title">THOÁT THÀNH CÔNG!</h1>
+        <p id="end-copy">Bạn đã tìm được cổng thoát khỏi mê cung.</p>
+        <button class="btn" id="end-button" onclick="location.reload()">CHƠI TIẾP</button>
+    </section>
+
+    <script>
+        (() => {
+            const errorBox = document.getElementById('startup-error');
+            const sources = [
+                'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+            ];
+            const gameFiles = ['story.js', 'maze.js', 'player.js', 'main.js'];
+
+            function showError() {
+                errorBox.textContent = 'Không tải được Three.js từ hai máy chủ CDN. Mạng có thể đang chặn CDN; thử mở lại sau hoặc nhờ mình chuyển game sang bản chạy không cần CDN.';
+                errorBox.hidden = false;
+            }
+
+            function loadGameFile(index) {
+                if (index >= gameFiles.length) return;
+                const script = document.createElement('script');
+                script.src = gameFiles[index];
+                script.onload = () => loadGameFile(index + 1);
+                script.onerror = showError;
+                document.body.appendChild(script);
+            }
+
+            function loadThree(index) {
+                if (index >= sources.length) {
+                    showError();
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = sources[index];
+                script.onload = () => loadGameFile(0);
+                script.onerror = () => loadThree(index + 1);
+                document.head.appendChild(script);
+            }
+
+            loadThree(0);
+        })();
+    </script>
+</body>
+</html>
